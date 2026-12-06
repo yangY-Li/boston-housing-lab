@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="动手探索波士顿房价预测实验的真实神经网络、训练曲线和测试结果。">
+  <title>波士顿房价预测实验台</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="#top" class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>房价预测实验台</a>
+      <nav aria-label="实验台导航">
+        <a href="#network">网络实验</a>
+        <a href="#training">训练过程</a>
+        <a href="#results">测试结果</a>
+      </nav>
+    </div>
+  </header>
+  <main id="top" class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="kicker">波士顿房价 · 多层感知机</p>
+        <h1 id="page-title">看见神经网络<br>怎样预测房价<span>。</span></h1>
+        <p class="hero-text">试着改变一个街区的房间数或污染指标，看看哪些神经元亮起来，预测房价又会怎样变化。</p>
+        <a class="cta" href="#network">开始动手</a>
+      </div>
+      <div class="hero-figure" aria-label="网络结构从 12 项街区特征，经 32 个和 16 个隐藏神经元，得到 1 个预测房价">
+        <canvas id="hero-network" aria-hidden="true"></canvas>
+        <div class="hero-figure-labels" aria-hidden="true">
+          <div><b>12</b><span>输入特征</span></div><div><b>32</b><span>第一隐藏层</span></div><div><b>16</b><span>第二隐藏层</span></div><div><b>1</b><span>预测房价</span></div>
+        </div>
+      </div>
+    </section>
+    <section id="network" class="section" aria-labelledby="network-title">
+      <div class="section-head">
+        <div><h2 id="network-title">网络实验</h2><p>选择真实测试样本，再拖动滑块。点任意节点可以查看它的计算。</p></div>
+        <div class="pill"><span></span>原报告训练权重</div>
+      </div>
+      <div class="lab">
+        <div class="panel controls">
+          <div class="panel-top"><h3>街区输入</h3><button id="reset" type="button" class="quiet">恢复样本</button></div>
+          <label class="field" for="sample">测试样本</label>
+          <select id="sample"></select>
+          <div id="sliders"></div>
+          <details class="extra"><summary>更多输入特征</summary><div id="other-sliders"></div></details>
+        </div>
+        <div class="panel topology">
+          <div class="panel-top"><h3>前向计算</h3><div class="legend"><i></i>有激活 <i class="dormant"></i>输出为 0</div></div>
+          <div id="network-frame" class="network-frame">
+            <canvas id="connections" aria-hidden="true"></canvas>
+            <div id="layers" class="layers"></div>
+          </div>
+          <div id="node-detail" class="node-detail"></div>
+          <p class="small muted network-note">连线显示权重较大的连接。选中节点时，绿色和橙色分别表示正权重和负权重。</p>
+        </div>
+        <div class="panel prediction">
+          <h3>预测房价中位数</h3>
+          <p class="price"><span id="prediction">—</span><small>千美元</small></p>
+          <p id="difference" class="delta" role="status"></p>
+          <div class="prediction-facts">
+            <div><span>原样本记录</span><strong id="actual">—</strong></div>
+            <div><span>原样本模型预测</span><strong id="original-prediction">—</strong></div>
+          </div>
+          <p id="scenario" class="small muted"></p>
+          <div class="activity">
+            <h4>隐藏层激活</h4>
+            <div><label for="hidden-one">第一层 <span id="hidden-one-label"></span></label><meter id="hidden-one" min="0" max="32"></meter></div>
+            <div><label for="hidden-two">第二层 <span id="hidden-two-label"></span></label><meter id="hidden-two" min="0" max="16"></meter></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="training" class="section" aria-labelledby="training-title">
+      <div class="section-head"><div><h2 id="training-title">训练过程</h2><p>移动轮次滑块，比较同一轮的训练和验证误差。</p></div><div class="pill">验证最优 · 第 79 轮</div></div>
+      <div class="training-grid">
+        <div class="panel chart-panel">
+          <div class="panel-top"><h3>每轮平均绝对误差 <small>千美元</small></h3><div class="legend"><i></i>训练集 <i class="amber"></i>验证集</div></div>
+          <canvas id="history-chart" role="img" aria-label="原报告每轮训练和验证误差曲线"></canvas>
+          <label class="range-control">轮次 <input id="epoch" type="range" min="1" max="109" value="79"><output id="epoch-value">79</output></label>
+        </div>
+        <div class="panel epoch-panel">
+          <p class="kicker">第 <span id="current-epoch">79</span> 轮</p>
+          <h3>这轮的模型表现</h3>
+          <div class="epoch-stat"><span>训练 MAE</span><strong id="train-mae">—</strong></div>
+          <div class="epoch-stat amber-text"><span>验证 MAE</span><strong id="val-mae">—</strong></div>
+          <p class="small muted">模型用训练集更新权重，再用验证集选一版。第 79 轮验证误差最低，训练在第 109 轮停止并恢复了第 79 轮的权重。</p>
+          <button id="best-epoch" class="quiet" type="button">回到验证最优轮次</button>
+        </div>
+      </div>
+    </section>
+    <section id="results" class="section" aria-labelledby="results-title">
+      <div class="section-head"><div><h2 id="results-title">测试结果</h2><p>102 个真实测试样本。MAE 越小，平均猜偏的金额越少。</p></div></div>
+      <div id="scorecards" class="scorecards"></div>
+      <div class="panel table-panel">
+        <div class="panel-top"><div><h3>逐条预测</h3><p class="small muted">金额单位为千美元。点样本编号可载入网络实验。</p></div><label class="sort-label">排序 <select id="sort"><option value="row">按样本编号</option><option value="error">神经网络误差最大</option></select></label></div>
+        <div class="table-wrap"><table><thead><tr><th>样本</th><th>真实房价</th><th>均价基线</th><th>线性回归</th><th>神经网络</th><th>神经网络绝对误差</th></tr></thead><tbody id="table-body"></tbody></table></div>
+        <div class="pagination"><span id="page-label" class="small muted"></span><button id="prev" class="quiet" type="button">上一页</button><button id="next" class="quiet" type="button">下一页</button></div>
+      </div>
+    </section>
+    <footer class="footer">Boston Housing 历史数据 · TensorFlow 2.21 · 课程实验</footer>
+  </main>
+  <script src="./experiment-data.js" defer></script>
+  <script src="./model.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
